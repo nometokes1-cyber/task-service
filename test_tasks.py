@@ -141,3 +141,11 @@ def test_create_task_without_title():
     response = client.post("/tasks", json={})
 
     assert response.status_code == 422
+
+def test_patch_task_priority():
+    task = client.post("/tasks", json={"title": "Tarea"}).json()
+
+    response = client.patch(f"/tasks/{task['id']}", json={"priority": "low"})
+
+    assert response.status_code == 200
+    assert response.json() == {**task, "priority": "low"}
