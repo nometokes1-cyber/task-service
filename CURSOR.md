@@ -26,4 +26,17 @@ y añade un test en test_tasks.py."
 - Detecté un hueco: añadió `priority` a `TaskUpdate` pero ningún test comprobaba el PATCH. Añadí `test_patch_task_priority` (20 tests en verde).
 
 ## @-mentions vs contexto automático
-(Rellena tras la prueba de abajo.)
+
+Probé el mismo cambio (campo opcional `due_date` con PATCH) de dos formas:
+- **Sin @:** 24 s. Cursor localizó solo los archivos relevantes, tocó `models.py` y
+  `test_tasks.py`, y añadió un test aunque no se lo pedí.
+- **Con @models.py @main.py @test_tasks.py:** 23 s. Antes de editar comprobó con grep
+  que `due_date` no existía ya. Mismo resultado, y el test lo añadió por petición explícita.
+
+Conclusión: en un proyecto pequeño el contexto automático basta y el resultado fue el mismo.
+Las @-menciones dan control y previsibilidad (sé exactamente qué ve el modelo), y serían
+más importantes en un repositorio grande. En ambos casos Cursor detectó que `main.py`
+no necesitaba cambios porque el PATCH ya aplica `exclude_unset` sobre `TaskUpdate`.
+
+Los cambios de `due_date` fueron solo un experimento y los descarté (`git restore .`);
+no forman parte del PR.
