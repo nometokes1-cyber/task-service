@@ -30,4 +30,11 @@ Repositorio con SQLite/SQLModel y capa de servicio, autenticación, paginación,
 rechazar `null` en campos no anulables del PATCH, y observabilidad básica.
 
 ## Debugging con stack trace
-(Rellena tras la prueba del KeyError.)
+
+Introduje deliberadamente un bug en `get_or_404` (`DB.get(task_id)` → `DB[task_id]`) y
+`GET /tasks/no-existe` pasó de 404 a **500**. Le pasé a Claude el traceback completo y la
+función. Identificó la causa raíz: `DB[...]` lanza `KeyError` (no capturado), mientras que
+`DB.get(...)` devuelve `None`, que sí se maneja con un 404. Señaló además que el
+`if task is None` quedaba como código muerto. Corrección mínima: volver a `DB.get()`.
+Verifiqué la respuesta contra el traceback: las líneas de `main.py` (línea 11 y
+`KeyError: 'no-existe'`) coinciden con su explicación. Descarté el bug con `git restore`.
