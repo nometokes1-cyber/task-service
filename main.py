@@ -7,6 +7,13 @@ app = FastAPI(title="tasks-service")
 DB: dict[str, Task] = {}
 
 
+def get_or_404(task_id: str) -> Task:
+    task = DB.get(task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return task
+
+
 @app.post("/tasks", status_code=201)
 def create_task(payload: TaskCreate) -> Task:
     task = Task(**payload.model_dump())
@@ -19,22 +26,18 @@ def list_tasks(status: Optional[TaskStatus] = None) -> list[Task]:
     items = list(DB.values())
     if status is not None:
         items = [t for t in items if t.status == status]
+        
     return items
 
 
 @app.get("/tasks/{task_id}")
 def get_task(task_id: str) -> Task:
-    task = DB.get(task_id)
-    if task is None:
-        raise HTTPException(status_code=404, detail="Task not found")
-    return task
+    return get_or_404(task_id)
 
 
 @app.patch("/tasks/{task_id}")
 def update_task(task_id: str, payload: TaskUpdate) -> Task:
-    task = DB.get(task_id)
-    if task is None:
-        raise HTTPException(status_code=404, detail="Task not found")
+    task = get_or_404(task_id)
     updated = task.model_copy(update=payload.model_dump(exclude_unset=True))
     DB[task_id] = updated
     return updated
@@ -42,6 +45,5 @@ def update_task(task_id: str, payload: TaskUpdate) -> Task:
 
 @app.delete("/tasks/{task_id}", status_code=204)
 def delete_task(task_id: str) -> None:
-    if task_id not in DB:
-        raise HTTPException(status_code=404, detail="Task not found")
+    get_or_404(task_id)
     del DB[task_id]
