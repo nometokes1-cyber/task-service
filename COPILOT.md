@@ -39,3 +39,14 @@ PATCH parcial conserva los campos no enviados, título vacío → 422, DELETE �
 - Copilot imita el estilo del archivo abierto: el mal patrón genera errores en la generacion de futuros patrones.
 - No sabe cuándo parar: si se aceptan sugerencias en cadena, amplía el alcance y si es necesariio inventa.
 - Un comentario explícito mejora el resultado, pero la revisión sigue siendo mía.
+
+## Parte C: refactor y tests con Copilot Chat
+- **Refactor `get_or_404`:** con un prompt acotado ("No cambies nada más") el diff salió
+  limpio a la primera. Lo revisé línea a línea antes de pulsar "Mantener".
+- **Tests:** generó 11 tests con `parametrize` y cubrió los casos pedidos. Pasaron a la primera,
+  pero los ejecuté yo con `pytest -v`.
+- **Casos límite:** el primer intento no llegó a enviarse (el prompt quedó sin mandar),
+  lo repetí y añadió 6 tests más, incluyendo comprobar que una tarea no cambia tras un PATCH
+  rechazado (422). Resultado: 17 passed.
+- **Modo Agent:** Copilot ejecutó los tests por su cuenta, pero la verificación que cuenta
+  es la que hice yo.
