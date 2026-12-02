@@ -83,3 +83,48 @@ def test_delete_task():
 
     assert response.status_code == 204
     assert client.get(f"/tasks/{task['id']}").status_code == 404
+
+
+def test_create_task_with_200_character_title():
+    title = "a" * 200
+    response = client.post("/tasks", json={"title": title})
+
+    assert response.status_code == 201
+    assert response.json()["title"] == title
+
+
+def test_patch_task_with_empty_title():
+    task = client.post("/tasks", json={"title": "Tarea"}).json()
+
+    response = client.patch(f"/tasks/{task['id']}", json={"title": ""})
+
+    assert response.status_code == 422
+    assert client.get(f"/tasks/{task['id']}").json() == task
+
+
+def test_patch_task_with_invalid_status():
+    task = client.post("/tasks", json={"title": "Tarea"}).json()
+
+    response = client.patch(f"/tasks/{task['id']}", json={"status": "invalid"})
+
+    assert response.status_code == 422
+    assert client.get(f"/tasks/{task['id']}").json() == task
+
+
+def test_list_tasks_with_empty_database():
+    response = client.get("/tasks")
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_list_tasks_with_invalid_status():
+    response = client.get("/tasks", params={"status": "invalid"})
+
+    assert response.status_code == 422
+
+
+def test_create_task_without_title():
+    response = client.post("/tasks", json={})
+
+    assert response.status_code == 422
