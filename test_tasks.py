@@ -19,6 +19,7 @@ def test_create_task_with_defaults():
     assert task["title"] == "Nueva tarea"
     assert task["description"] is None
     assert task["status"] == "todo"
+    assert task["priority"] == "medium"
     assert task["assignee"] is None
     assert task["id"]
     assert task["created_at"]
@@ -30,6 +31,7 @@ def test_create_task_with_defaults():
         {"title": ""},
         {"title": "a" * 201},
         {"title": "Tarea", "status": "invalid"},
+        {"title": "Tarea", "priority": "invalid"},
         {"title": "Tarea", "assignee": "not-an-email"},
     ],
 )
@@ -45,6 +47,17 @@ def test_task_not_found(method):
     response = client.request(method, "/tasks/nonexistent", **kwargs)
 
     assert response.status_code == 404
+
+
+def test_filter_tasks_by_priority():
+    medium = client.post("/tasks", json={"title": "Normal"}).json()
+    high = client.post("/tasks", json={"title": "Urgente", "priority": "high"}).json()
+
+    response = client.get("/tasks", params={"priority": "high"})
+
+    assert response.status_code == 200
+    assert response.json() == [high]
+    assert medium["priority"] == "medium"
 
 
 def test_filter_tasks_by_status():

@@ -1,7 +1,7 @@
 # main.py
 from fastapi import FastAPI, HTTPException
 from typing import Optional
-from models import Task, TaskCreate, TaskUpdate, TaskStatus
+from models import Task, TaskCreate, TaskPriority, TaskStatus, TaskUpdate
 
 app = FastAPI(title="tasks-service")
 DB: dict[str, Task] = {}
@@ -22,11 +22,15 @@ def create_task(payload: TaskCreate) -> Task:
 
 
 @app.get("/tasks")
-def list_tasks(status: Optional[TaskStatus] = None) -> list[Task]:
+def list_tasks(
+    status: Optional[TaskStatus] = None,
+    priority: Optional[TaskPriority] = None,
+) -> list[Task]:
     items = list(DB.values())
     if status is not None:
         items = [t for t in items if t.status == status]
-        
+    if priority is not None:
+        items = [t for t in items if t.priority == priority]
     return items
 
 
