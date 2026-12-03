@@ -38,3 +38,12 @@ función. Identificó la causa raíz: `DB[...]` lanza `KeyError` (no capturado),
 `if task is None` quedaba como código muerto. Corrección mínima: volver a `DB.get()`.
 Verifiqué la respuesta contra el traceback: las líneas de `main.py` (línea 11 y
 `KeyError: 'no-existe'`) coinciden con su explicación. Descarté el bug con `git restore`.
+
+## Reto 3: CI con IA (GitHub Actions)
+- Pedí a Gemma (local, vía Continue) un workflow de pytest. Generó un YAML casi correcto, pero con dos problemas: incluía `master` en las ramas (el proyecto solo usa `main`) y una instalación de dependencias sin comillas en `pydantic[email]`, que en bash puede fallar porque los corchetes se interpretan como patrón.
+- Lo corregí a mano y usé la versión completa que ya tenía.
+- Primer intento en GitHub: **fallo**. Causa: `cache: pip` en `setup-python` busca un `requirements.txt` o `pyproject.toml`, y el proyecto no tiene ninguno. El log del paso lo indicó con claridad: "No file ... matched to [requirements.txt or pyproject.toml]".
+- Quité `cache: pip`, subí el cambio y el segundo run pasó en verde (19 s).
+- Aviso no bloqueante: GitHub avisa de que `actions/checkout@v4` y `actions/setup-python@v5` usan Node.js 20, deprecado. Es una advertencia, no un error.
+- Mejora pendiente: añadir `requirements.txt` para que las versiones de dependencias sean reproducibles en CI.
+- Lección: la IA genera YAML plausible, pero hay que validarlo ejecutándolo. El log de GitHub fue la verificación real.
